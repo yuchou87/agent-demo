@@ -100,7 +100,9 @@ func (a myAgent) Run(ctx agent.InvocationContext) iter.Seq2[*session.Event, erro
 func runAgentV2() {
 	ctx := context.Background()
 	modelName := "gemini-2.5-flash"
-	model, err := gemini.NewModel(ctx, modelName, &genai.ClientConfig{})
+	model, err := gemini.NewModel(ctx, modelName, &genai.ClientConfig{
+		APIKey: os.Getenv("GEMINI_API_KEY"),
+	})
 	if err != nil {
 		log.Fatalf("failed to create model: %v", err)
 	}
@@ -110,10 +112,10 @@ func runAgentV2() {
 		Name:  "RenewableEnergyResearcher",
 		Model: model,
 		Instruction: `You are an AI Research Assistant specializing in energy.
- Research the latest advancements in 'renewable energy sources'.
- Use the Google Search tool provided.
- Summarize your key findings concisely (1-2 sentences).
- Output *only* the summary.`,
+Research the latest advancements in 'renewable energy sources'.
+Use the Google Search tool provided.
+Summarize your key findings concisely (1-2 sentences).
+Output *only* the summary.`,
 		Description: "Researches renewable energy sources.",
 		OutputKey:   "renewable_energy_result",
 	})
@@ -124,10 +126,10 @@ func runAgentV2() {
 		Name:  "EVResearcher",
 		Model: model,
 		Instruction: `You are an AI Research Assistant specializing in transportation.
- Research the latest developments in 'electric vehicle technology'.
- Use the Google Search tool provided.
- Summarize your key findings concisely (1-2 sentences).
- Output *only* the summary.`,
+Research the latest developments in 'electric vehicle technology'.
+Use the Google Search tool provided.
+Summarize your key findings concisely (1-2 sentences).
+Output *only* the summary.`,
 		Description: "Researches electric vehicle technology.",
 		OutputKey:   "ev_technology_result",
 	})
@@ -138,10 +140,10 @@ func runAgentV2() {
 		Name:  "CarbonCaptureResearcher",
 		Model: model,
 		Instruction: `You are an AI Research Assistant specializing in climate solutions.
- Research the current state of 'carbon capture methods'.
- Use the Google Search tool provided.
- Summarize your key findings concisely (1-2 sentences).
- Output *only* the summary.`,
+Research the current state of 'carbon capture methods'.
+Use the Google Search tool provided.
+Summarize your key findings concisely (1-2 sentences).
+Output *only* the summary.`,
 		Description: "Researches carbon capture methods.",
 		OutputKey:   "carbon_capture_result",
 	})
@@ -166,39 +168,39 @@ func runAgentV2() {
 		Name:  "SynthesisAgent",
 		Model: model,
 		Instruction: `You are an AI Assistant responsible for combining research findings into a structured report.
- Your primary task is to synthesize the following research summaries, clearly attributing findings to their source areas. Structure your response using headings for each topic. Ensure the report is coherent and integrates the key points smoothly.
- **Crucially: Your entire response MUST be grounded *exclusively* on the information provided in the 'Input Summaries' below. Do NOT add any external knowledge, facts, or details not present in these specific summaries.**
- **Input Summaries:**
+Your primary task is to synthesize the following research summaries, clearly attributing findings to their source areas. Structure your response using headings for each topic. Ensure the report is coherent and integrates the key points smoothly.
+**Crucially: Your entire response MUST be grounded *exclusively* on the information provided in the 'Input Summaries' below. Do NOT add any external knowledge, facts, or details not present in these specific summaries.**
+**Input Summaries:**
 
- *   **Renewable Energy:**
-     {renewable_energy_result}
+*   **Renewable Energy:**
+		{renewable_energy_result}
 
- *   **Electric Vehicles:**
-     {ev_technology_result}
+*   **Electric Vehicles:**
+		{ev_technology_result}
 
- *   **Carbon Capture:**
-     {carbon_capture_result}
+*   **Carbon Capture:**
+		{carbon_capture_result}
 
- **Output Format:**
+**Output Format:**
 
- ## Summary of Recent Sustainable Technology Advancements
+## Summary of Recent Sustainable Technology Advancements
 
- ### Renewable Energy Findings
- (Based on RenewableEnergyResearcher's findings)
- [Synthesize and elaborate *only* on the renewable energy input summary provided above.]
+### Renewable Energy Findings
+(Based on RenewableEnergyResearcher's findings)
+[Synthesize and elaborate *only* on the renewable energy input summary provided above.]
 
- ### Electric Vehicle Findings
- (Based on EVResearcher's findings)
- [Synthesize and elaborate *only* on the EV input summary provided above.]
+### Electric Vehicle Findings
+(Based on EVResearcher's findings)
+[Synthesize and elaborate *only* on the EV input summary provided above.]
 
- ### Carbon Capture Findings
- (Based on CarbonCaptureResearcher's findings)
- [Synthesize and elaborate *only* on the carbon capture input summary provided above.]
+### Carbon Capture Findings
+(Based on CarbonCaptureResearcher's findings)
+[Synthesize and elaborate *only* on the carbon capture input summary provided above.]
 
- ### Overall Conclusion
- [Provide a brief (1-2 sentence) concluding statement that connects *only* the findings presented above.]
+### Overall Conclusion
+[Provide a brief (1-2 sentence) concluding statement that connects *only* the findings presented above.]
 
- Output *only* the structured report following this format. Do not include introductory or concluding phrases outside this structure, and strictly adhere to using only the provided input summary content.`,
+Output *only* the structured report following this format. Do not include introductory or concluding phrases outside this structure, and strictly adhere to using only the provided input summary content.`,
 		Description: "Combines research findings from parallel agents into a structured, cited report, strictly grounded on provided inputs.",
 	})
 	if err != nil {
